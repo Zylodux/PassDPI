@@ -53,5 +53,5 @@ Program açıkken şunları geçici olarak değiştirir:
 .NET 10 SDK veya daha yenisi gerekir.
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o yayin
+dotnet publish -c Release -o yayin
 ```
