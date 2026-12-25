@@ -20,7 +20,14 @@ Türkiye'de Discord erişim engelini aşmak için sürücüsüz, yönetici izni 
 3. Discord'u uygulamadan ya da tarayıcıdan aç.
 
 Pencereyi küçültürsen program sağ altta çalışmaya devam eder. Çarpıya basarsan kapanır.
-**1** tuşu Windows ile arka planda başlatmayı açar ve kapatır.
+
+| Tuş | Ayar |
+| --- | --- |
+| **1** | Windows ile arka planda başlat |
+| **2** | Tamamen gizli çalış: Windows ile başlar, sağ altta simgesi de görünmez |
+
+Gizli çalışırken pencereyi geri getirmek için `PassDPI.exe` dosyasını yeniden aç. Oradan ayarı
+değiştirebilir ya da çarpıya basıp programı kapatabilirsin.
 
 ## Kaspersky kullanıyorsan
 
@@ -50,7 +57,7 @@ Program açıkken şunları geçici olarak değiştirir:
 
 ## Derleme
 
-.NET 10 SDK veya daha yenisi gerekir.
+.NET 10 SDK veya daha yenisi ile Visual Studio'nun **C++ ile masaüstü geliştirme** bileşeni gerekir.
 
 ```powershell
 dotnet publish -c Release -o yayin

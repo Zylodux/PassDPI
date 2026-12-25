@@ -39,15 +39,18 @@ static class Program
             await Task.Delay(Timeout.Infinite);
         }
 
-        Ui.Start();
+        var args = Environment.GetCommandLineArgs();
+        bool inBackground = args.Contains(Autostart.BackgroundArgument) || args.Contains(Autostart.InvisibleArgument);
 
         using var mutex = new Mutex(true, "PassDPI-tek-kopya", out bool first);
         if (!first)
         {
-            Ui.Error("Program zaten çalışıyor.");
-            await Task.Delay(4000);
+            // Gizli çalışırken exe'yi yeniden açmak pencereyi geri getirir.
+            if (!inBackground) Tray.ShowRunningInstance();
             return;
         }
+
+        Ui.Start();
         Log.Clear();
 
         // Ayarlar her tür kapanışta geri alınır; çökmeden kalmışsa şimdi temizlenir.
@@ -57,8 +60,8 @@ static class Program
         using var onShutdown = PosixSignalRegistration.Create(PosixSignal.SIGTERM, _ => Restore());
         using var onCtrlC = PosixSignalRegistration.Create(PosixSignal.SIGINT, _ => Restore());
 
-        Tray.Start(Environment.GetCommandLineArgs().Contains(Autostart.HiddenArgument));
-        if (Autostart.IsEnabled) Autostart.Set(true); // program taşındıysa yolu günceller
+        Tray.Start(inBackground);
+        if (Autostart.Mode is var mode and not StartMode.Off) Autostart.Mode = mode; // program taşındıysa yolu günceller
 
         var proxy = new ProxyServer();
         int port = proxy.Start(0);
@@ -93,14 +96,27 @@ static class Program
         ShowAutostart();
         while (true)
         {
-            if (Console.ReadKey(true).KeyChar != '1') continue;
-            Autostart.Set(!Autostart.IsEnabled);
+            switch (Console.ReadKey(true).KeyChar)
+            {
+                case '1':
+                    Autostart.Mode = Autostart.Mode == StartMode.Off ? StartMode.Background : StartMode.Off;
+                    break;
+                case '2': // gizli mod, Windows ile başlatmayı da açar
+                    Autostart.Mode = Autostart.Mode == StartMode.Invisible ? StartMode.Background : StartMode.Invisible;
+                    break;
+                default: continue;
+            }
             ShowAutostart();
         }
     }
 
-    static void ShowAutostart() =>
-        Ui.Toggle("1", "Windows ile arka planda başlat", Autostart.IsEnabled);
+    static void ShowAutostart()
+    {
+        var mode = Autostart.Mode;
+        Ui.Toggles(
+            ("1", "Windows ile arka planda başlat", mode != StartMode.Off),
+            ("2", "Tamamen gizli çalış (simge yok)", mode == StartMode.Invisible));
+    }
 
     public static void Restore()
     {

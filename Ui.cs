@@ -114,12 +114,21 @@ static class Ui
         }
     }
 
-    /// <summary>Açık/kapalı ayarı gösterir; her çağrıda aynı satırın üstüne yazar.</summary>
-    public static void Toggle(string key, string text, bool on)
+    static bool _togglesDrawn;
+
+    /// <summary>Açık/kapalı ayarları gösterir; her çağrıda aynı satırların üstüne yazar.</summary>
+    public static void Toggles(params (string Key, string Text, bool On)[] items)
     {
         lock (_lock)
         {
-            WriteStatus($"{Purple}[{key}]{R} {White}{text}:{R} {(on ? $"{Green}AÇIK  {R}" : $"{Gray}KAPALI{R}")}");
+            if (_togglesDrawn && _ansi && items.Length > 1) Console.Write($"\x1b[{items.Length - 1}A");
+            for (int i = 0; i < items.Length; i++)
+            {
+                var (key, text, on) = items[i];
+                if (i > 0) Console.WriteLine();
+                WriteStatus($"{Purple}[{key}]{R} {White}{text}:{R} {(on ? $"{Green}AÇIK  {R}" : $"{Gray}KAPALI{R}")}");
+            }
+            _togglesDrawn = true;
         }
     }
 
